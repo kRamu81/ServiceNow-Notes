@@ -2,7 +2,7 @@
 
 **Learn ITSM Concepts • Configure ServiceNow • Automate Workflows • Build Real-World Solutions**
 
-*2026 Edition. A practical learning guide for ITSM beginners, administrators, developers, consultants and technology professionals. By Nowscripts (Technology First).*
+*2026 Edition. A practical learning guide for ITSM beginners, administrators, developers, consultants and technology professionals. By TechPratham (Technology First).*
 
 ---
 
@@ -47,7 +47,7 @@
 
 ## Disclaimer
 
-Nowscripts is an independent platform and servicnow community.
+TechPratham is an independent platform and servicnow community.
 
 - TechPratham is **not** affiliated with, endorsed by, sponsored by, authorized by, or a partner of ServiceNow, Inc.
 - ServiceNow® is a registered trademark of ServiceNow, Inc. The ServiceNow name, trademarks, product names, logos, and related intellectual property belong to their respective owners.
