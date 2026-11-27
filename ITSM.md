@@ -47,7 +47,7 @@
 
 ## Disclaimer
 
-TechPratham is an independent training and education provider.
+Nowscripts is an independent platform and servicnow community.
 
 - TechPratham is **not** affiliated with, endorsed by, sponsored by, authorized by, or a partner of ServiceNow, Inc.
 - ServiceNow® is a registered trademark of ServiceNow, Inc. The ServiceNow name, trademarks, product names, logos, and related intellectual property belong to their respective owners.
