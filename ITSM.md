@@ -2,7 +2,7 @@
 
 **Learn ITSM Concepts • Configure ServiceNow • Automate Workflows • Build Real-World Solutions**
 
-*2026 Edition. A practical learning guide for ITSM beginners, administrators, developers, consultants and technology professionals. By TechPratham (Technology First).*
+*2026 Edition. A practical learning guide for ITSM beginners, administrators, developers, consultants and technology professionals. By Nowscripts (Technology First).*
 
 ---
 
