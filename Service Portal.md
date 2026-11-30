@@ -1,261 +1,399 @@
-# ServiceNow Service Portal: A Complete Practical and Conceptual Guide
-
-> Compiled with reference to ServiceNow Product Documentation, the ServiceNow Community and the ServiceNow Developer Portal.
-
----
+# ServiceNow Service Portal | Developer Notes
 
 ## Table of Contents
-
-- [Introduction](#introduction)
-- [1. What is Service Portal?](#1-what-is-service-portal)
-  - [Key characteristics](#key-characteristics)
-- [2. Use and Benefits of Service Portal](#2-use-and-benefits-of-service-portal)
-  - [Primary uses](#primary-uses)
-  - [Benefits](#benefits)
-- [3. Service Portal vs Employee Center (ESC)](#3-service-portal-vs-employee-center-esc)
-- [4. Portal, Page, Container, Row and Column](#4-portal-page-container-row-and-column)
-  - [How it fits together](#how-it-fits-together)
-  - [Scenario: Building a homepage](#scenario-building-a-homepage)
-- [5. Widgets: Architecture and Lifecycle](#5-widgets-architecture-and-lifecycle)
-  - [Technical definition](#technical-definition)
-  - [Widget architecture: the 5 parts](#widget-architecture-the-5-parts)
-  - [Widget lifecycle](#widget-lifecycle-typical-page-load)
-  - [Backend tables for widgets](#backend-tables-for-widgets)
-  - [Scenario: My Open Tickets widget](#scenario-my-open-tickets-widget)
-- [6. ng-Directives in Service Portal](#6-ng-directives-in-service-portal)
-- [7. Limitations, Benefits and Best Practices](#7-limitations-benefits-and-best-practices)
-  - [Limitations](#limitations)
-  - [Benefits (recap)](#benefits-recap)
-  - [Best practices](#best-practices)
-- [References](#references)
+- [Service Portal Overview](#service-portal-overview)
+- [ServiceNow UI Evolution](#servicenow-ui-evolution)
+- [Service Portal Architecture](#service-portal-architecture)
+- [Basic Hierarchy](#basic-hierarchy)
+- [Service Portal (sp_portal.list)](#service-portal-sp_portallist)
+- [Pages (sp_page.list)](#pages-sp_pagelist)
+- [Widgets (sp_widget.list)](#widgets-sp_widgetlist)
+- [Widget Instance](#widget-instance)
+- [Internal Execution Flow](#internal-execution-flow)
+- [Client Controller vs Server Script](#client-controller-vs-server-script)
+- [Client-Server Communication](#client-server-communication)
+- [AngularJS in Service Portal](#angularjs-in-service-portal)
+- [Service Portal Development Process](#service-portal-development-process)
+- [Important Service Portal Features](#important-service-portal-features)
+- [Service Portal vs UI Builder](#service-portal-vs-ui-builder)
 
 ---
 
-## Introduction
+## Service Portal Overview
 
-The **Service Portal** is ServiceNow's framework for building responsive, branded, self-service websites on top of the Now Platform. It is the layer end users actually see and click through (raising a ticket, browsing the catalog, tracking a request, or reading a knowledge article) without ever touching the native ServiceNow UI (UI16 / Workspace forms).
-
-This guide walks through the core concepts, the underlying data model, the widget lifecycle, and practical best practices.
-
-[Back to top](#table-of-contents)
+- ServiceNow **Service Portal is a front-end framework** used to build customized, responsive, and user-friendly web portals on the ServiceNow platform.
+- It allows developers to create website-like experiences where users can access services, submit requests, view records, and interact with ServiceNow applications.
 
 ---
 
-## 1. What is Service Portal?
+## ServiceNow UI Evolution
 
-Service Portal is a Now Platform framework, introduced in the **Fuji** release, that lets developers and administrators build modern, mobile-responsive, drag-and-drop websites ("portals") for employees, customers, or partners, without needing to write an entire application from scratch.
-
-It is built on **AngularJS 1.x**, **Bootstrap**, and server-side **Glide APIs** running on the **Rhino** JavaScript engine, and it renders as a single-page application at a URL such as `https://<instance>.servicenow.com/sp`.
-
-Out of the box, ServiceNow ships several ready-made portals:
-
-- Service Portal (`/sp`)
-- Customer Service Portal (`/csm`)
-- Employee Center (`/esc`), a separate, newer product
-
-Administrators can also design brand-new portals for HR, Facilities, Legal, IT, or any department that needs a self-service front end.
-
-### Key characteristics
-
-- Built from re-usable, drag-and-drop **widgets** arranged on **pages**.
-- Fully responsive (mobile, tablet, desktop) using the Bootstrap grid.
-- Themeable/brandable: logo, colors, CSS variables per portal.
-- Configurable without coding via the **Service Portal Designer**, and extensible with code (HTML, AngularJS, server-side JavaScript) for custom widgets.
-- Supports role-based access, multiple languages, and can be scoped to specific user criteria.
-
-[Back to top](#table-of-contents)
+| Year | Technology | Description |
+|---|---|---|
+| 2015 | **Classic UI** | Traditional ServiceNow forms, lists, and modules. |
+| 2016 | **Service Portal** | AngularJS-based portal framework. |
+| 2020 | **Now Experience** | Modern component-based UI framework. |
+| 2021 | **UI Builder** | Visual tool for creating and configuring experiences. |
+| 2026 | **Lux** | Newer UI development experience. |
 
 ---
 
-## 2. Use and Benefits of Service Portal
+## Service Portal Architecture
 
-### Primary uses
+The Service Portal configuration landing page offers these tools:
 
-- Self-service IT service catalog: browse and order catalog items, software, hardware.
-- Logging and tracking incidents and requests without opening the agent workspace.
-- Knowledge base search and article consumption.
-- Building department-specific portals (HR, Facilities, Legal, Finance) using the same engine.
-- Approvals, surveys, announcements, and dashboards for end users.
-
-### Benefits
-
-| Benefit | Why it matters |
+| Tool | Purpose |
 |---|---|
-| Improved user experience | Modern, responsive UI reduces training needs and increases self-service adoption. |
-| Reduced call/ticket volume | Users solve problems themselves via catalog and knowledge search, cutting Service Desk load. |
-| Reusable widgets | One widget can be dropped on many pages/portals, speeding up delivery. |
-| Low-code configuration | Page/Portal layout is drag-and-drop; only custom widgets need scripting. |
-| Brand consistency | Theme and CSS variables let each portal reflect a department's or company's branding. |
-| Extensible | Full access to AngularJS + GlideRecord/GlideAjax lets developers build almost anything. |
-| Mobile-friendly | Bootstrap-based responsive grid works across devices without separate mobile builds. |
+| **Branding Editor** | Customize portal title, logo and theme colors. Preview changes as you make them. |
+| **Designer** | Create and lay out pages with drag-and-drop functionality. Preview pages as you make changes. |
+| **Page Editor** | Configure the properties of pages, containers and widgets from a map view. |
+| **Widget Editor** | Create widgets from scratch or customize an existing one. Write HTML, CSS and JavaScript with real-time preview. |
+| **New Portal** | Create a new Service Portal. |
+| **Get Help** | Browse guides, tutorials and videos to learn how to set up, configure and customize portals. |
 
-[Back to top](#table-of-contents)
+### Core Components
 
----
-
-## 3. Service Portal vs Employee Center (ESC)
-
-**Employee Center (ESC)** is ServiceNow's newer, purpose-built employee experience portal, based on the **Now Experience UI framework** (Web Components + UI Builder) rather than AngularJS/Service Portal. It is designed to unify HR, IT, Facilities, and other department services into a single, personalized front door for employees, and it is where ServiceNow is investing most new self-service innovation.
-
-| Aspect | Service Portal | Employee Center (ESC) |
-|---|---|---|
-| Underlying tech | AngularJS 1.x, Bootstrap, Rhino/server scripts | Now Experience UI Framework (Web Components), UI Builder |
-| Audience | Employees, customers, partners (general purpose) | Primarily employees; a single unified workplace experience |
-| Cross-department view | Usually separate portals per department | Single portal aggregating IT, HR, Facilities, Finance, etc. |
-| Personalization | Manual / custom-built per portal | Built-in role-, department-, location-based personalization |
-| Search | Scoped to what's configured in that portal | Unified search across knowledge, catalog, requests |
-| Customization depth | Highly flexible: full widget/HTML/CSS/JS control | Configured mainly via UI Builder; less low-level code access |
-| Building blocks | Portal → Page → Container → Row → Column → Widget | Experience → Page → Component (via UI Builder) |
-| Roadmap | Maintained, but not the primary innovation focus | Active investment: new AI/GenAI features land here first |
-
-**In short:** Service Portal is the flexible, code-friendly, general-purpose portal framework; Employee Center is the modern, low-code, unified employee-experience product built on the newer Now Experience framework.
-
-[Back to top](#table-of-contents)
+| Component | Purpose |
+|---|---|
+| Portal | Main entry point of the website. |
+| Pages | Individual pages inside the portal. |
+| Widgets | Reusable UI elements. |
+| Widget Instances | Configured placements of widgets on pages. |
+| Menus | Navigation between pages. |
+| Themes | Overall portal appearance. |
+| Dependencies | External libraries or resources required by widgets. |
+| CSS | Styling and layout. |
+| System UI | Platform UI resources and related configurations. |
 
 ---
 
-## 4. Portal, Page, Container, Row and Column
-
-A Service Portal is assembled from a strict layout hierarchy, mirroring the Bootstrap grid system. Understanding this hierarchy is essential for building or debugging any page.
-
-| Layer | What it is | Backend table |
-|---|---|---|
-| **Portal** | The overall site: defines URL suffix, theme, home page, header/footer, login page, and access rules. | `sp_portal` |
-| **Page** | A single screen/route inside a portal (e.g. Homepage, Catalog, Ticket view). A page belongs to one or more portals. | `sp_page` |
-| **Container** | The outermost horizontal band on a page, holds one or more Rows. Can be full-width or fixed-width, with its own background/CSS. | `sp_container` |
-| **Row** | A horizontal strip inside a container, holding Columns. Rows stack vertically inside their container. | `sp_row` |
-| **Column** | A vertical slice of a Row, sized on a 12-unit Bootstrap grid (e.g. `col-md-6` = half width). Columns hold Widget Instances. | `sp_column` |
-| **Widget Instance** | A specific placement of a widget inside a column, with its own options/config for that placement. | `sp_instance` / `sp_instance_2` |
-
-### How it fits together
+## Basic Hierarchy
 
 ```
-Portal → Page → Container → Row → Column → Widget Instance → Widget
+ServiceNow Platform
+        │
+        ▼
+  Service Portal
+        │
+        ├──► Pages ──► Widget Instances ──► Widgets
+                                              │
+                                              ├── HTML
+                                              ├── CSS
+                                              └── Client Controller
+                                                       │
+                                                       ▼
+                                                 Server Script
 ```
 
-A container can hold multiple rows; each row is split into columns (up to 12 grid units wide in total, Bootstrap style); each column can hold one or more widget instances. This is exactly what you manipulate visually in the drag-and-drop **Service Portal Designer**.
-
-### Scenario: Building a homepage
-
-An admin creates a Page called `homepage`, adds a full-width Container for the banner, a Row with 3 Columns (4-4-4 split) each holding a "Quick Link" widget instance, and a second Row with a single full-width Column holding the "Knowledge Search" widget. Every element the admin drags is a live record in `sp_container`, `sp_row`, `sp_column` and `sp_instance`, all linked back to the `sp_page` record.
-
-[Back to top](#table-of-contents)
+- Solid arrows = primary flow
+- Dotted arrows = data / interaction flow (Server Script exchanges data with Widget Instances and Widgets)
 
 ---
 
-## 5. Widgets: Architecture and Lifecycle
+## Service Portal (sp_portal.list)
 
-A **widget** is the fundamental building block of Service Portal, essentially a self-contained mini-application. It is a superset of an AngularJS directive that is tightly coupled to a server-side JavaScript block powered by the Rhino engine. Almost everything visible on a portal page (banners, forms, lists, the Service Catalog, Knowledge Search) is implemented as a widget.
+- A **Portal is the main website** that users access through a **URL**.
+- Each portal has a **URL suffix**.
 
-### Technical definition
+```
+https://instance.service-now.com/employee
+```
 
-> A widget is a self-contained, reusable component in Service Portal that combines server-side JavaScript, client-side AngularJS, HTML, and CSS to render content and handle user interactions on a portal page.
+**Key fields on the Portal record:**
+- Title
+- URL suffix
+- Homepage
+- KB home page
+- Login page
+- 404 page
+- Catalog home page
+- Catalog category home page
+- Main menu
+- Theme
+- Logo, Logo Alt Text, Icon
+- Quick start config
+- CSS variables
+- Inactive (checkbox)
 
-### Widget architecture: the 5 parts
+---
 
-| Part | Purpose | Runs where |
+## Pages (sp_page.list)
+
+- Pages are **individual web pages** inside a Service Portal.
+- Each page can contain **multiple widget instances**.
+
+**Examples:**
+- Homepage
+- My Requests
+- Incident Dashboard
+- Knowledge Page
+- Service Catalog Page
+
+Developers can arrange widgets on a page using the Service Portal **page layout and containers**.
+
+**Key fields on the Page record:**
+- Title
+- ID
+- Application
+- Public / Draft (checkboxes)
+- Roles
+- Short description
+- Page Specific CSS
+- Dynamic page title
+- Use SEO script
+
+---
+
+## Widgets (sp_widget.list)
+
+Widgets are **reusable building blocks** used to create the user interface in Service Portal.
+
+A widget contains four main development sections:
+1. HTML Template
+2. CSS / SCSS
+3. Client Controller
+4. Server Script
+
+A widget can also have additional configurations such as **Option Schema, Dependencies, and Link Function**.
+
+### HTML Template
+Defines the **structure** of the widget.
+
+```html
+<div class="student-card">
+  <h2>{{c.data.name}}</h2>
+  <button ng-click="c.showMessage()">
+    View Details
+  </button>
+</div>
+```
+
+### CSS / SCSS
+Controls the **visual appearance** of the widget.
+
+```css
+.student-card {
+  padding: 20px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+```
+
+### Client Controller
+Handles **frontend logic and user interactions**. Uses AngularJS.
+
+```javascript
+api.controller = function() {
+  var c = this;
+  c.showMessage = function() {
+    alert("Welcome to Service Portal");
+  };
+};
+```
+
+### Server Script
+Handles **backend operations**. Executes on the ServiceNow server and can retrieve or update records using GlideRecord.
+
+```javascript
+(function() {
+  data.message = "Welcome to ServiceNow";
+})();
+```
+
+### Option Schema
+Allows developers to configure widget properties, such as:
+- Widget title
+- Background color
+- Display message
+- Number of records
+- Whether a feature is enabled
+
+### Dependencies
+Allow widgets to use required external libraries, scripts, stylesheets, or other resources.
+
+### Link Function
+Used for DOM-related initialization and interaction with the rendered widget element.
+
+---
+
+## Widget Instance
+
+- A Widget Instance is an **individual configured placement of a widget on a page**.
+- The same widget can be placed on multiple pages with different configurations.
+
+**Example: Student Dashboard Page**
+
+```
+Student Dashboard Page
+   ├── Widget Instance 1 ──► Student Information Widget
+   ├── Widget Instance 2 ──► Attendance Widget
+   └── Widget Instance 3 ──► Notifications Widget
+```
+
+---
+
+## Internal Execution Flow
+
+```
+User
+  → Opens Portal URL
+  → Service Portal Loads
+  → Requested Page Loads
+  → Widget Instances are Rendered
+  → Widget Server Scripts Execute
+  → Server Prepares Widget Data
+  → Data is Passed to the Browser
+  → Client Controller Handles UI Logic
+  → HTML + CSS Render the Interface
+  → User Views the Final Webpage
+```
+
+---
+
+## Client Controller vs Server Script
+
+| Client Controller | Server Script |
+|---|---|
+| Executes in the browser | Executes on the server |
+| Handles frontend logic | Handles backend operations |
+| Uses AngularJS | Uses server-side JavaScript |
+| Handles clicks and events | Retrieves and updates records |
+| Manages UI data | Uses GlideRecord |
+| Communicates with server | Returns data to client |
+
+### Example: Client Controller
+
+```javascript
+api.controller = function() {
+  var c = this;
+  c.getUsers = function() {
+    c.server.get({
+      action: "get_users"
+    }).then(function(response) {
+      c.data.users = response.data.users;
+    });
+  };
+};
+```
+
+### Example: Server Script
+
+```javascript
+(function() {
+  if (input && input.action == "get_users") {
+    data.users = [];
+    var gr = new GlideRecord("sys_user");
+    gr.setLimit(10);
+    gr.query();
+    while (gr.next()) {
+      data.users.push({
+        name: gr.getValue("name")
+      });
+    }
+  }
+})();
+```
+
+---
+
+## Client-Server Communication
+
+Service Portal provides methods to communicate between the Client Controller and Server Script.
+
+### c.server.get()
+Sends specific input to the Server Script and receives a response.
+
+```javascript
+c.server.get({
+  action: "get_users"
+}).then(function(response) {
+  c.data.users = response.data.users;
+});
+```
+
+### c.server.update()
+Sends the widget's current data to the Server Script and receives a response.
+
+```javascript
+c.data.action = "save_record";
+c.server.update().then(function(response) {
+  console.log("Server response received");
+});
+```
+
+### Difference
+
+| Method | Purpose |
+|---|---|
+| `c.server.get()` | Sends specific input and receives a response. |
+| `c.server.update()` | Sends current widget data and receives a response. |
+| `c.server.refresh()` | Re-runs the widget server script and refreshes its data. |
+
+> **Note:** All three methods communicate with the server, but they have different purposes.
+
+---
+
+## AngularJS in Service Portal
+
+Service Portal uses **AngularJS** as its frontend framework.
+
+| Concept | Purpose |
+|---|---|
+| `$scope` | Provides scope for binding data and functions. |
+| `ng-model` | Binds input values. |
+| `ng-repeat` | Repeats HTML elements. |
+| `ng-click` | Handles click events. |
+| `ng-if` | Conditionally displays elements. |
+| `ng-show` | Shows or hides elements. |
+| `ng-hide` | Hides or displays elements. |
+| `{{ }}` | Displays bound values. |
+
+---
+
+## Service Portal Development Process
+
+1. Open ServiceNow Instance
+2. Navigate to **Service Portal > Widgets**
+3. Click **New**
+4. Enter the Widget Name
+5. Write the HTML Template
+6. Add CSS Styling
+7. Write the Client Controller
+8. Add the Server Script
+9. Configure Option Schema (if required)
+10. Save the Widget
+11. Open Service Portal Designer / Page Editor
+12. Add the Widget to a Page
+13. Preview and Test the Portal
+14. ✅ Widget Created and Working
+
+---
+
+## Important Service Portal Features
+
+- Custom Pages
+- Reusable Widgets
+- Widget Instances
+- Service Catalog Integration
+- Navigation Menus
+- Themes and Branding
+- Responsive UI
+- Search Functionality
+- User Authentication
+- Record Display
+- Custom Dashboards
+- Widget Dependencies
+
+---
+
+## Service Portal vs UI Builder
+
+| Feature | Service Portal | UI Builder |
 |---|---|---|
-| **HTML Template** | Defines the markup/layout using AngularJS bindings (`{{ }}`, `ng-if`, `ng-repeat`, etc.) | Client (browser) |
-| **Client Script (Controller)** | AngularJS controller logic: handles clicks, calls the server via `c.server.get()`, manages `$scope` / `c.data`. | Client (browser) |
-| **Server Script** | GlideRecord/Glide API logic that prepares the `data` object before the page renders (and answers AJAX calls). | Server (Rhino) |
-| **CSS (SCSS)** | Styling scoped to the widget instance. | Client (browser) |
-| **Option Schema / Link function** | Defines configurable options exposed per widget instance; the (optional) Link function runs after the DOM is ready for direct DOM manipulation. | Client (browser) |
-
-### Widget lifecycle (typical page load)
-
-1. **Server Script executes first.** For every widget instance on the page, the server script runs on the server and builds the initial `data` object (this happens server-side, before any HTML reaches the browser).
-2. **HTML + server data are sent to the browser.** The rendered widget instance (HTML template + initial data as JSON) is delivered as part of the page payload.
-3. **AngularJS bootstraps and the Client Controller runs.** `c.data` is initialized from the server's `data` object; the controller wires up `$scope`, event handlers, and any watchers.
-4. **HTML Template data-binds.** The template renders using `c.data` / `$scope` values; directives such as `ng-repeat` and `ng-if` evaluate.
-5. **(Optional) Link function runs.** Once the DOM for the widget is compiled and linked, for any direct DOM/jQuery manipulation.
-6. **Client ↔ Server round-trips.** Subsequent user actions call `c.server.get()` (via GlideAjax under the hood) to re-run the server script and refresh `c.data` without a full page reload.
-
-This confirms the common developer question on the ServiceNow Community: yes, the server script always executes before the client controller on initial load, and data set on the server `data` object is directly available in the HTML template through `data.xxx` or, after the controller assigns it, through `c.data.xxx`.
-
-### Backend tables for widgets
-
-| Table | Stores |
-|---|---|
-| `sp_widget` | The widget definition itself: id, HTML template, server script, client script (controller), CSS, option schema, dependencies. |
-| `sp_instance` / `sp_instance_2` | A specific placement (instance) of a widget on a column: title, options/config values, order. |
-| `sp_ng_template` | Additional Angular ng-templates associated with a widget (used with `ng-include`). |
-| `sp_widget_dependency` / `sp_dependency` | JS/CSS libraries the widget depends on. |
-| `sp_angular_provider` | Custom AngularJS directives, filters, or services registered for use inside widgets. |
-| `sp_widget_annotation` | Notes/comments attached to widget development. |
-
-### Scenario: My Open Tickets widget
-
-- The **Server Script** runs a GlideRecord query on the `incident` table filtered to `caller_id = current user` and pushes the results into `data.tickets`.
-- The **HTML template** loops over them with `ng-repeat="ticket in c.data.tickets"`.
-- Clicking a row calls a **Client Controller** function that uses `$location` to route to the ticket page, passing the `sys_id` as a URL parameter. This is exactly the pattern used by the OOB "Service Portal related list" widget.
-
-[Back to top](#table-of-contents)
-
----
-
-## 6. ng-Directives in Service Portal
-
-Because widget HTML templates run inside AngularJS 1.x, Service Portal developers rely heavily on Angular's built-in directives ("ng-" prefixed attributes) to bind data, loop over arrays, and add conditional/interactive behavior, without writing imperative DOM code.
-
-| Directive | Why / Where it's used |
-|---|---|
-| `ng-repeat` | Loops over an array (e.g. a list of incidents) to render one DOM element per item. Used constantly for lists, tables, cards. |
-| `ng-if` | Conditionally adds/removes an element from the DOM (preferred over `ng-show`/`ng-hide` when the element should not exist at all, for performance/security). |
-| `ng-show` / `ng-hide` | Toggles CSS display without removing the element from the DOM. Used for quick show/hide toggles. |
-| `ng-model` | Two-way binds a form input (text box, checkbox, select) to a controller variable, e.g. a search box bound to `c.data.searchTerm`. |
-| `ng-click` | Binds a click event to a controller function, e.g. submitting a form or navigating to another page. |
-| `ng-class` | Dynamically applies CSS classes based on an expression, e.g. highlighting a priority-1 incident row in red. |
-| `ng-bind` / `ng-bind-html` | Binds text (or, cautiously, trusted HTML) content into an element; safer than `{{ }}` in some contexts. |
-| `ng-include` | Pulls in a separate ng-template (stored in `sp_ng_template`) to keep large widgets modular and maintainable. |
-| `ng-change` | Fires when a bound model's value changes (e.g. auto-searching as a user types, often combined with `ng-model-options` debounce). |
-| `ng-src` / `ng-style` | Dynamically sets an image source or inline style from a scope expression, avoiding broken/invalid attribute values before Angular compiles. |
-
-Developers can also register **custom AngularJS directives** (via the `sp_angular_provider` table / Angular Providers module) to create reusable, hyphenated custom tags (e.g. a camelCase directive `spButton` becomes `<sp-button>` in HTML) that can be shared across multiple widgets.
-
-[Back to top](#table-of-contents)
-
----
-
-## 7. Limitations, Benefits and Best Practices
-
-### Limitations
-
-- Built on **AngularJS 1.x**, a framework Google has deprecated. No new Angular-side features are being added by ServiceNow, and its roadmap is shifting toward the Now Experience framework (Employee Center / UI Builder).
-- **Update Set migrations are fragile:** the Designer often captures only what you directly changed, so related child records (containers, rows, columns, widget instances) can be missed, breaking the page in the target instance (a frequently reported issue on the ServiceNow Community).
-- **Out-of-box widgets are read-only.** To change their behavior you must clone them, which creates maintenance overhead and can diverge from future OOB updates.
-- No built-in cross-department personalization or unified search the way Employee Center offers.
-- **Performance** can degrade with many widgets/watchers on a single page due to AngularJS digest-cycle overhead.
-- Requires developers to know AngularJS, Bootstrap, and Glide APIs, a wider skill set than pure no-code tools.
-
-### Benefits (recap)
-
-- Rapid, low-code page assembly via drag-and-drop Designer.
-- Highly reusable, shareable widgets across portals.
-- Deep customization potential via HTML/CSS/AngularJS/server scripts.
-- Mature, well-documented platform with a large community of examples (ServicePortal.io, ServiceNow Community, Developer Blog).
-
-### Best practices
-
-- **Clone, don't edit** out-of-box widgets; give clones a clear naming convention (e.g. prefix with a scoped app id).
-- Prefer `ng-if` over `ng-show`/`ng-hide` when the element and its watchers truly aren't needed, to reduce DOM/watcher overhead.
-- Keep server scripts lean: query only the fields you need, use `GlideRecord.setLimit()`, and avoid heavy logic in widgets that load on every page.
-- Use `c.server.get()` for on-demand data refreshes instead of reloading the whole page.
-- Modularize large widgets with `ng-include` + ng-template (`sp_ng_template`) rather than one giant HTML block.
-- Always include the **full record hierarchy** (page, container, row, column, widget instance) in Update Sets, or migrate via XML export as a fallback.
-- Follow the official Service Portal Style Guide / Development Guidelines published on the ServiceNow Community for naming, structure, and accessibility.
-- Use **Option Schema** fields to make widgets configurable per instance instead of hardcoding values.
-- Test responsiveness across breakpoints (Bootstrap's `col-xs` / `sm` / `md` / `lg`) since portals must work on mobile.
-- Where the roadmap allows, evaluate Employee Center / UI Builder for new, employee-facing initiatives, reserving Service Portal for scenarios needing deep custom control.
-
-[Back to top](#table-of-contents)
-
----
-
-## References
-
-- **ServiceNow Product Documentation**: docs.servicenow.com (Platform User Interface / Service Portal, Employee Center)
-- **ServiceNow Community**: Developer Forum and Developer Blog (Service Portal widget lifecycle, ng-repeat/ng-if articles, Update Set migration threads, Service Portal Development Guidelines)
-- **ServicePortal.io**: independent Service Portal documentation and widget reference by a former ServiceNow Service Portal engineering lead
-- **ServiceNow Developer Portal**: developer.servicenow.com (widget templates, guided widget examples)
-
-[Back to top](#table-of-contents)
+| Architecture | AngularJS | Now Experience framework |
+| UI building | Widgets | Components |
+| Main structure | Pages and widgets | Experiences and pages |
+| Development | HTML, CSS, JavaScript | Modern component-based development |
+| Design | Custom portal themes | Modern design system |
+| Use case | Custom portals | Modern platform experiences |
