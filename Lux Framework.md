@@ -18,9 +18,8 @@
 13. [Lux vs Service Portal vs UI Builder](#13-lux-vs-service-portal-vs-ui-builder)
 14. [Availability and Roadmap Snapshot](#14-availability-and-roadmap-snapshot--november-30-2026)
 15. [Important Lux Terms](#15-important-lux-terms)
-16. [Interview Questions and Answers](#16-interview-questions-and-answers)
-17. [Recommended Learning Roadmap](#17-recommended-learning-roadmap)
-18. [References](#18-references)
+16. [Recommended Learning Roadmap](#17-recommended-learning-roadmap)
+17. [References](#18-references)
 
 ---
 
@@ -287,46 +286,6 @@ A useful beginner project: an Open Incidents Board for service desk agents.
 | File-based routing | Folder and file structure helps define page routes. |
 | Loader | Prepares page data before rendering. |
 | Now SDK | Tooling for scaffolding, building, and deploying. |
-
----
-
-## 16. Interview Questions and Answers
-
-**Q1. What is ServiceNow Lux?**
-Lux is ServiceNow's modern UI framework for building user experiences on the platform.
-
-**Q2. Which component technology does Lux use?**
-Lux is built around Lit and Web Components.
-
-**Q3. What is Lit?**
-Lit is a JavaScript library for building reactive, reusable web components.
-
-**Q4. What are Web Components?**
-Browser standards that let developers create reusable custom HTML elements.
-
-**Q5. What is SSR?**
-Server-Side Rendering generates the initial HTML on the server before the browser-side application is fully active.
-
-**Q6. What is hydration?**
-Hydration connects client-side JavaScript behavior to HTML already rendered by the server.
-
-**Q7. What is file-based routing?**
-The page folder structure helps determine the route for a page.
-
-**Q8. What is a loader?**
-A loader prepares the data a page needs, using context such as route parameters and query values.
-
-**Q9. What is Lux Lab?**
-An integrated development environment for creating Lux experiences.
-
-**Q10. What is the Now SDK?**
-The toolchain used to scaffold, build, and deploy Lux projects.
-
-**Q11. Does Lux immediately replace Service Portal?**
-No. Service Portal and UI Builder continue to coexist with Lux.
-
-**Q12. Why should developers test AI-generated code?**
-Generated code can contain incorrect logic, data assumptions, or UI behavior. Developers must review and test it.
 
 ---
 
