@@ -1,0 +1,1 @@
+https://www.nowscripts.in/learn/csa-intro-setup/ch1-servicenow-intro
